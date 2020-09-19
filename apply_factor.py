@@ -100,7 +100,7 @@ if __name__ == "__main__":
 
     grid = utils.save_image(
         torch.cat(img_list, 0),
-        f"{args.out_prefix}_index-{args.index:02d}_degree-{args.degree}.png",
+        f"{args.out_prefix}_index-{args.index:02d}_degree-{args.degree}.jpg",
         normalize=True,
         range=(-1, 1),
         nrow=args.degree_num,
