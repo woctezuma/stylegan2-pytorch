@@ -22,6 +22,7 @@ class MultiResolutionDataset(Dataset):
         with self.env.begin(write=False) as txn:
             self.length = int(txn.get('length'.encode('utf-8')).decode('utf-8'))
 
+        self.path = path
         self.resolution = resolution
         self.transform = transform
 
@@ -32,6 +33,9 @@ class MultiResolutionDataset(Dataset):
         with self.env.begin(write=False) as txn:
             key = f'{self.resolution}-{str(index).zfill(5)}'.encode('utf-8')
             img_bytes = txn.get(key)
+
+        if img_bytes is None:
+            raise IOError(f'Image {key.decode("utf-8")} not found in {self.path}')
 
         buffer = BytesIO(img_bytes)
         img = Image.open(buffer)

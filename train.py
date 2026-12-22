@@ -51,8 +51,9 @@ def accumulate(model1, model2, decay=0.999):
     par1 = dict(model1.named_parameters())
     par2 = dict(model2.named_parameters())
 
-    for k in par1.keys():
-        par1[k].data.mul_(decay).add_(par2[k].data, alpha=1 - decay)
+    with torch.no_grad():
+        for k in par1.keys():
+            par1[k].mul_(decay).add_(par2[k], alpha=1 - decay)
 
 
 def sample_data(loader):
@@ -398,7 +399,10 @@ if __name__ == "__main__":
         "--wandb", action="store_true", help="use weights and biases logging"
     )
     parser.add_argument(
-        "--local_rank", type=int, default=0, help="local rank for distributed training"
+        "--local_rank",
+        type=int,
+        default=int(os.environ.get("LOCAL_RANK", 0)),
+        help="local rank for distributed training",
     )
     parser.add_argument(
         "--augment", action="store_true", help="apply non leaking augmentation"
