@@ -1,0 +1,16 @@
+torch
+torchvision
+numpy
+scipy
+Pillow
+tqdm
+lmdb
+
+# Optional: Weights & Biases logging (train.py --wandb)
+# wandb
+
+# Optional: projector.py and the vendored lpips package.
+# The vendored lpips code uses skimage.measure.compare_ssim, which was
+# removed in scikit-image 0.18, and imports IPython for debugging.
+# scikit-image<0.18
+# ipython

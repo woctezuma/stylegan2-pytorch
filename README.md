@@ -8,7 +8,13 @@ I have tried to match official implementation as close as possible, but maybe th
 
 ## Requirements
 
-I have tested on:
+Install the Python dependencies:
+
+> pip install -r requirements.txt
+
+The custom CUDA kernels in `op/` are compiled on first GPU use, so CPU-only inference works without a CUDA toolkit.
+
+Original development was done on:
 
 - PyTorch 1.3.1
 - CUDA 10.1/10.2
@@ -23,7 +29,9 @@ This will convert images to jpeg and pre-resizes it. This implementation does no
 
 Then you can train model in distributed settings
 
-> python -m torch.distributed.launch --nproc_per_node=N_GPU --master_port=PORT train.py --batch BATCH_SIZE LMDB_PATH
+> torchrun --nproc_per_node=N_GPU --master_port=PORT train.py --batch BATCH_SIZE LMDB_PATH
+
+On PyTorch versions without `torchrun`, use `python -m torch.distributed.launch` with the same arguments instead.
 
 train.py supports Weights & Biases logging. If you want to use it, add --wandb arguments to the script.
 
@@ -31,7 +39,7 @@ train.py supports Weights & Biases logging. If you want to use it, add --wandb a
 
 This implementation experimentally supports SWAGAN: A Style-based Wavelet-driven Generative Model (https://arxiv.org/abs/2102.06108). You can train SWAGAN by using
 
-> python -m torch.distributed.launch --nproc_per_node=N_GPU --master_port=PORT train.py --arch swagan --batch BATCH_SIZE LMDB_PATH
+> torchrun --nproc_per_node=N_GPU --master_port=PORT train.py --arch swagan --batch BATCH_SIZE LMDB_PATH
 
 As noted in the paper, SWAGAN trains much faster. (About ~2x at 256px.)
 
@@ -54,6 +62,16 @@ You should change your size (--size 256 for example) if you train with another d
 ### Project images to latent spaces
 
 > python projector.py --ckpt [CHECKPOINT] --size [GENERATOR_OUTPUT_SIZE] FILE1 FILE2 ...
+
+### Calculate FID
+
+Precomputed Inception statistics are not stored in the repository. Generate them from an LMDB dataset first:
+
+> python calc_inception.py --size 256 --n_sample 50000 LMDB_PATH
+
+This creates `inception_NAME.pkl`, where NAME is the dataset directory name. Then compare a checkpoint against those statistics:
+
+> python fid.py --size 256 --inception inception_NAME.pkl CHECKPOINT
 
 ### Closed-Form Factorization (https://arxiv.org/abs/2007.06600)
 
